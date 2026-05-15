@@ -1,218 +1,176 @@
+<div align="center">
+
 # 🌐 Enterprise Multi-Protocol Network Simulation
 
-![Packet Tracer](https://img.shields.io/badge/Cisco-Packet%20Tracer-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white)
-![Protocols](https://img.shields.io/badge/Protocols-OSPF%20%7C%20EIGRP%20%7C%20RIP-green?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=for-the-badge)
-![Course](https://img.shields.io/badge/Course-Computer%20Networks%20CL--3001-blue?style=for-the-badge)
+<p>
+  <img src="https://img.shields.io/badge/Cisco-Packet%20Tracer-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white"/>
+  <img src="https://img.shields.io/badge/OSPF-Multi--Area-0F6E56?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/EIGRP-AS%2011-185FA5?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/RIPv2-Dual--Domain-993C1D?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/NAT-PAT%20Overload-E07B00?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/ACL-Extended-6A1B9A?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/DHCP-Centralized-2E7D32?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/VLSM-13%20Subnets-B71C1C?style=for-the-badge"/>
+</p>
 
-> A fully simulated enterprise-grade network implementing multi-protocol routing, NAT, DHCP, ACLs, and VLSM subnetting across 5 routing domains — built in Cisco Packet Tracer.
+*A production-grade network simulation spanning five routing domains, three IGP protocols, centralized services, NAT boundaries, and host-level access control — built entirely in Cisco Packet Tracer.*
+
+---
+
+[![Topology](screenshots/topology_overview.png)](screenshots/topology_overview.png)
+
+</div>
 
 ---
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Network Topology](#network-topology)
-- [Addressing Scheme (VLSM)](#addressing-scheme-vlsm)
-- [Routing Configuration](#routing-configuration)
-- [Route Redistribution](#route-redistribution)
-- [DHCP Configuration](#dhcp-configuration)
-- [NAT Configuration](#nat-configuration)
-- [Access Control Lists (ACLs)](#access-control-lists-acls)
-- [Screenshots](#screenshots)
-- [How to Run](#how-to-run)
-- [Key Learnings](#key-learnings)
+- [Architecture Overview](#-architecture-overview)
+- [Routing Design](#-routing-design)
+- [Redistribution Strategy](#-redistribution-strategy)
+- [Network Segmentation (VLSM)](#-network-segmentation-vlsm)
+- [Service Integration](#-service-integration)
+- [Security Policy (ACLs)](#-security-policy-acls)
+- [Verification & Testing](#-verification--testing)
+- [How to Open](#-how-to-open)
+- [Repository Structure](#-repository-structure)
 
 ---
 
-## Overview
+## 🏗 Architecture Overview
 
-This project simulates a **multi-site enterprise network** with heterogeneous routing environments — a common real-world scenario when companies merge, or when different departments run different routing protocols. The network spans **5 routing domains** connected via **route redistribution**, with centralized DHCP, NAT for a specific subnet, and Access Control Lists enforcing security policies.
-
-### 🏗️ High-Level Architecture
+This simulation models a realistic multi-domain enterprise network — the kind that emerges when organizations grow organically, acquire other networks, or deliberately segment infrastructure by function. Three routing protocols operate within their own domains and are stitched together at controlled boundary points through policy-driven redistribution.
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         ROW 1 (Top)                                 │
-│  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐            │
-│  │  OSPF Area 1 │   │   EIGRP 11   │   │     RIP      │            │
-│  │  (Block 1)   │   │  (Block 2)   │   │  (Block 3)   │            │
-│  │  Net A,B,C,  │   │  Net F,G,H   │   │  Net I,J     │            │
-│  │  D,E         │   │  + NAT (R10) │   │              │            │
-│  └──────┬───────┘   └──────┬───────┘   └──────┬───────┘            │
-│         │    R3      R1    │    R2             │                    │
-│         └──────────────────┴───────────────────┘                   │
-│                         Redistribution                              │
-└─────────────────────────────────────────────────────────────────────┘
-┌─────────────────────────────────────────────────────────────────────┐
-│                         ROW 2 (Bottom)                              │
-│  ┌──────────────┐                        ┌──────────────┐          │
-│  │     RIP      │                        │  OSPF Area 2 │          │
-│  │  (Block 1)   │      R4 connects       │  (Block 3)   │          │
-│  │  Net M,N     │   ◄──────────────►     │  Net L       │          │
-│  │  + TFTP Svr  │   OSPF A1 ↔ OSPF A2   │  + DHCP 1    │          │
-│  └──────────────┘                        └──────────────┘          │
-└─────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│   OSPF Area 1            EIGRP AS 11              RIP (Row 1)           │
+│   Networks A,B,C,D,E     Networks F,G,H            Networks I,J         │
+│                                                                         │
+│        R3 ─────────────── R1 ─────────────── R2                         │
+│        │                  │                  │                          │
+│   (OSPF↔RIP)        (OSPF↔EIGRP)        (EIGRP↔RIP)                   │
+│                           │                                             │
+│                           R4    (OSPF Area 1 ↔ OSPF Area 2)            │
+│                           │                                             │
+│   RIP (Row 2)             │             OSPF Area 2                     │
+│   Networks M,N ───────────┘             Network L                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### ⚡ Feature Summary
+| Domain | Protocol | Networks | Boundary Routers |
+|:---|:---|:---|:---|
+| 🟢 Core Enterprise | OSPF Area 1 | A, B, C, D, E | R1, R3 |
+| 🔵 Transit / NAT Zone | EIGRP AS 11 | F, G, H | R1, R2, R10 |
+| 🔴 Legacy / Edge (Row 1) | RIPv2 | I, J | R2, R5, R6 |
+| 🟣 Remote Site | OSPF Area 2 | L | R4, R7, R8 |
+| 🔴 Legacy / Edge (Row 2) | RIPv2 | M, N | R3, R9 |
 
-| Feature | Details |
-|---|---|
-| **Routing Protocols** | OSPF (Area 0, 1, 2), EIGRP AS 11, RIPv2 |
-| **Redistribution Points** | Router 1, 2, 3, 4 |
-| **Subnetting** | VLSM across 14 named networks (A–N) |
-| **DHCP** | 2 centralized servers covering all dynamic hosts |
-| **NAT** | Overload (PAT) on Router 10 for Network G |
-| **ACLs** | 3 security policies enforced |
-| **Devices** | 10+ routers, 6 switches, 20+ end hosts, 4 servers |
+> **13 networks · 10 routers · 4 redistribution boundaries · 262,142 addressable hosts**
 
 ---
 
-## Network Topology
+## 🔀 Routing Design
 
-![Full Topology](screenshots/topology_overview.png)
+### Why Three Protocols?
 
-The topology is divided into **5 functional blocks** across 2 rows:
+The multi-protocol design reflects real-world enterprise scenarios:
 
-| Block | Row | Protocol | Networks | Key Devices |
-|---|---|---|---|---|
-| Block 1 | Row 1 | OSPF Area 1 | A, B, C, D, E | Router 3, Web Server |
-| Block 2 | Row 1 | EIGRP AS 11 | F, G, H | Router 10, DHCP 2 |
-| Block 3 | Row 1 | RIP | I, J | Router 2, 5, 6, Data Server |
-| Block 1 | Row 2 | RIP | M, N | Router 9, TFTP Server |
-| Block 3 | Row 2 | OSPF Area 2 | L | Router 7, 8, DHCP 1 |
+- **OSPF** at the core — fast convergence, link-state accuracy, and scalability for the densest subnet block
+- **EIGRP** in the transit zone — Cisco's composite metric (bandwidth, delay, reliability, load, MTU) enables fine-grained traffic engineering beyond simple hop count
+- **RIPv2** at the edges — simplicity is acceptable where the network is small, stable, and rarely changes
 
 ---
 
-## Addressing Scheme (VLSM)
+### OSPF — Multi-Area (Areas 1 and 2)
 
-Variable Length Subnet Masking (VLSM) was applied to efficiently allocate IP space. Networks are ordered from **largest to smallest** host requirement before subnetting.
-
-> 📄 See [`docs/vlsm_calculations.md`](docs/vlsm_calculations.md) for the full subnetting breakdown.
-
-### Addressing Parameters
-
-| Parameter | Value |
-|---|---|
-| **Public IP** | 52.155.254.115/13 |
-| **Private Block (VLSM base)** | 172.20.0.0/14 |
-| **Total usable hosts** | 262,142 |
-
-### Network Summary — All Subnets
-
-Networks allocated largest-first per VLSM rules. Base block `172.20.0.0/14` covers `172.20.0.0 – 172.23.255.255`.
-
-| Net | Protocol Domain | Hosts Required | Prefix | Subnet Address | Subnet Mask | First Usable | Last Usable | Broadcast |
-|---|---|---|---|---|---|---|---|---|
-| **F** | EIGRP 11 | 64,031 | /16 | 172.20.0.0 | 255.255.0.0 | 172.20.0.1 | 172.20.255.254 | 172.20.255.255 |
-| **A** | OSPF Area 1 | 27,976 | /17 | 172.21.0.0 | 255.255.128.0 | 172.21.0.1 | 172.21.127.254 | 172.21.127.255 |
-| **B** | OSPF Area 1 | 11,837 | /18 | 172.21.128.0 | 255.255.192.0 | 172.21.128.1 | 172.21.191.254 | 172.21.191.255 |
-| **L** | OSPF Area 2 | 9,684 | /18 | 172.21.192.0 | 255.255.192.0 | 172.21.192.1 | 172.21.255.254 | 172.21.255.255 |
-| **G** | EIGRP 11 | 9,103 | /18 | 172.22.0.0 | 255.255.192.0 | 172.22.0.1 | 172.22.63.254 | 172.22.63.255 |
-| **D** | OSPF Area 1 | 3,965 | /20 | 172.22.64.0 | 255.255.240.0 | 172.22.64.1 | 172.22.79.254 | 172.22.79.255 |
-| **E** | OSPF Area 1 | 3,639 | /20 | 172.22.80.0 | 255.255.240.0 | 172.22.80.1 | 172.22.95.254 | 172.22.95.255 |
-| **M** | RIP (Row 2) | 1,769 | /21 | 172.22.96.0 | 255.255.248.0 | 172.22.96.1 | 172.22.103.254 | 172.22.103.255 |
-| **N** | RIP (Row 2) | 1,584 | /21 | 172.22.104.0 | 255.255.248.0 | 172.22.104.1 | 172.22.111.254 | 172.22.111.255 |
-| **C** | OSPF Area 1 | 1,114 | /21 | 172.22.112.0 | 255.255.248.0 | 172.22.112.1 | 172.22.119.254 | 172.22.119.255 |
-| **J** | RIP (Row 1) | 622 | /22 | 172.22.120.0 | 255.255.252.0 | 172.22.120.1 | 172.22.123.254 | 172.22.123.255 |
-| **H** | EIGRP 11 | 303 | /23 | 172.22.124.0 | 255.255.254.0 | 172.22.124.1 | 172.22.125.254 | 172.22.125.255 |
-| **I** | RIP (Row 1) | 68 | /25 | 172.22.126.0 | 255.255.255.128 | 172.22.126.1 | 172.22.126.126 | 172.22.126.127 |
-| Router links | — | 2 each | /30 | 172.22.126.128+ | 255.255.255.252 | — | — | — |
-| Spare (R5–R9 LANs) | — | — | /24s | 172.23.0.0/16 | — | — | — | — |
-
-### VLSM Tree
-
-![VLSM Tree](screenshots/vlsm/vlsm_tree.png)
-
-The full binary allocation tree starting from `172.20.0.0/14`, split into two `/15` halves, then subdivided down to individual `/30` router links. See [`docs/vlsm_calculations.md`](docs/vlsm_calculations.md) for the complete working.
-
----
-
-## Routing Configuration
-
-### OSPF Area 1 — Block 1, Row 1
-
-OSPF was configured with **Area 1** on all routers in the first block (Row 1). Router 1 and Router 3 serve as the boundary routers connecting to EIGRP and RIP domains respectively.
+OSPF is split across two areas with **Router 4** acting as the Area Border Router (ABR). Area 1 carries the densest subnets (A through E), while Area 2 isolates Network L as a distinct administrative segment. The ABR summarizes inter-area routes, containing LSA flooding within each area independently.
 
 ```cisco
-! Example: Router in OSPF Area 1
+! Core routers — Area 1
 router ospf 1
- network [network_address] [wildcard] area 1
- network [network_address] [wildcard] area 1
+ network 172.21.0.0   0.0.127.255 area 1    ! Network A
+ network 172.21.128.0 0.0.63.255  area 1    ! Network B
+ network 172.22.112.0 0.0.7.255   area 1    ! Network C
+ network 172.22.64.0  0.0.15.255  area 1    ! Network D
+ network 172.22.80.0  0.0.15.255  area 1    ! Network E
+
+! Router 4 (ABR) — bridges Area 1 and Area 2
+router ospf 1
+ network [r4_area1_link] [wildcard] area 1
+ network [r4_area2_link] [wildcard] area 2
 ```
 
-![OSPF Routing Table](screenshots/routing/ospf_area1_routes.png)
+| Screenshot | Description |
+|:---|:---|
+| ![OSPF Area 1 Routes](screenshots/routing/ospf_area1_routes.png) | **OSPF Area 1** — routing table showing O-type prefixes for Networks A–E |
+| ![OSPF Area 2 Routes](screenshots/routing/ospf_area2_routes.png) | **OSPF Area 2** — inter-area routes visible via the ABR |
+| ![OSPF Neighbors](screenshots/routing/ospf_neighbors.png) | **OSPF Neighbor Table** — all adjacencies confirmed in FULL state |
 
 ---
 
-### EIGRP AS 11 — Block 2, Row 1
+### EIGRP — Autonomous System 11
 
-EIGRP Autonomous System **11** handles Networks F, G, and H. Router 10 sits inside this domain and performs NAT for Network G.
+EIGRP handles the transit block containing Networks F, G, and H. **Network G** is the NAT boundary — hosts use private RFC 1918 addressing internally but are translated before reaching the wider topology. `no auto-summary` prevents classful aggregation from hiding VLSM prefixes.
 
 ```cisco
-! Example: Router in EIGRP 11
 router eigrp 11
- network [network_address] [wildcard_mask]
+ network 172.20.0.0   0.0.255.255   ! Network F
+ network 172.22.0.0   0.0.63.255    ! Network G (NAT boundary)
+ network 172.22.124.0 0.0.1.255     ! Network H
  no auto-summary
 ```
 
-![EIGRP Routing Table](screenshots/routing/eigrp_routes.png)
+| Screenshot | Description |
+|:---|:---|
+| ![EIGRP Routes](screenshots/routing/eigrp_routes.png) | **EIGRP Routing Table** — D-type prefixes for Networks F, G, H |
+| ![EIGRP Neighbors](screenshots/routing/eigrp_neighbors.png) | **EIGRP Neighbor Table** — peer adjacencies with uptime |
 
 ---
 
-### RIP — Block 3 Row 1 & Block 1 Row 2
+### RIPv2 — Dual Domain
 
-RIPv2 is used in two separate blocks. Both run the same protocol but are connected to different redistribution boundary routers.
+RIP runs independently in two isolated domains — **Row 1** (Networks I, J) and **Row 2** (Networks M, N). They share the same protocol but have no direct adjacency; they connect only through redistribution at their respective boundary routers.
 
 ```cisco
-! Example: RIP configuration
 router rip
  version 2
  network [network_address]
- no auto-summary
+ no auto-summary     ! Critical — prevents classful masking of VLSM subnets
 ```
 
 ![RIP Routing Table](screenshots/routing/rip_routes.png)
 
 ---
 
-### OSPF Area 2 — Block 3, Row 2
+## 🔁 Redistribution Strategy
 
-OSPF Area 2 handles Network L and connects back to OSPF Area 0 (backbone) via Router 4, which acts as the **ABR (Area Border Router)**.
+Redistribution is the most architecturally significant element of this design. Four routers act as domain boundaries, each performing **bidirectional metric translation** between two protocols.
 
-```cisco
-! Example: Router in OSPF Area 2
-router ospf 1
- network [network_address] [wildcard] area 2
+> **The core challenge:** OSPF uses cost (bandwidth-derived), EIGRP uses a composite metric (5 K-values), and RIP uses hop count. These are fundamentally incompatible — seed metrics must be assigned manually at every boundary.
+
 ```
-
-![OSPF Area 2 Routing Table](screenshots/routing/ospf_area2_routes.png)
+R1:  OSPF Area 1  ◄──────────────────────►  EIGRP AS 11
+R2:  EIGRP AS 11  ◄──────────────────────►  RIP (Row 1)
+R3:  OSPF Area 1  ◄──────────────────────►  RIP (Row 2)
+R4:  OSPF Area 1  ◄──────────────────────►  OSPF Area 2  (ABR — no metric translation)
+```
 
 ---
 
-## Route Redistribution
-
-Redistribution is the most complex part of this project. Four routers act as boundaries between routing domains.
-
-```
-OSPF Area 1 ◄──── Router 1 ────► EIGRP 11
-EIGRP 11    ◄──── Router 2 ────► RIP
-OSPF Area 1 ◄──── Router 3 ────► RIP
-OSPF Area 1 ◄──── Router 4 ────► OSPF Area 2
-```
-
-### Router 1 — EIGRP ↔ OSPF Area 1
+### Router 1 — OSPF ↔ EIGRP
 
 ```cisco
 router ospf 1
- redistribute eigrp 11 subnets
+ redistribute eigrp 11 subnets metric-type 1
 
 router eigrp 11
  redistribute ospf 1 metric 10000 100 255 1 1500
+ ! bw=10000 kbps · delay=100 · reliability=255 · load=1 · MTU=1500
 ```
 
-### Router 2 — EIGRP ↔ RIP
+### Router 2 — EIGRP ↔ RIP (Row 1)
 
 ```cisco
 router eigrp 11
@@ -223,11 +181,11 @@ router rip
  redistribute eigrp 11 metric 5
 ```
 
-### Router 3 — OSPF Area 1 ↔ RIP
+### Router 3 — OSPF ↔ RIP (Row 2)
 
 ```cisco
 router ospf 1
- redistribute rip subnets
+ redistribute rip subnets metric-type 1
 
 router rip
  version 2
@@ -236,123 +194,146 @@ router rip
 
 ### Router 4 — OSPF Area 1 ↔ OSPF Area 2 (ABR)
 
+Same protocol, same process ID — no metric translation needed. Router 4 advertises routes between areas, filtered by area boundaries.
+
 ```cisco
 router ospf 1
- network [link_network] [wildcard] area 0
- network [area1_network] [wildcard] area 1
- network [area2_network] [wildcard] area 2
+ network [backbone_link] [wildcard] area 0
+ network [area1_link]    [wildcard] area 1
+ network [area2_link]    [wildcard] area 2
 ```
 
-![Redistribution Verification](screenshots/routing/redistribution_ping_test.png)
+| Screenshot | Description |
+|:---|:---|
+| ![Redistribution Ping](screenshots/routing/redistribution_ping_test.png) | **Cross-domain reachability** — ping traversing protocol boundaries |
+| ![Full Route Table](screenshots/routing/redistribution_full_route_table.png) | **Consolidated routing table** — O, D, and R prefixes coexisting post-convergence |
 
 ---
 
-## DHCP Configuration
+## 📐 Network Segmentation (VLSM)
 
-Two centralized DHCP servers provide dynamic addressing to all hosts.
+All 13 named networks are carved from a single private block using **Variable Length Subnet Masking**, allocated largest-first to minimize wasted address space.
 
-### DHCP Server 2 (EIGRP Block — serves Row 1)
+> **Private Block:** `172.20.0.0/14` — covers `172.20.0.0` through `172.23.255.255` · **262,142 usable hosts**
 
-Serves hosts in: **Networks A, B, C, D, E** (OSPF Area 1) + **Networks F, G, H** (EIGRP) + **Networks I, J** (RIP Row 1)
+| Net | Hosts Needed | Prefix | Subnet | Mask | Usable Range | Broadcast |
+|:---:|---:|:---:|:---|:---|:---|:---|
+| **F** | 64,031 | /16 | 172.20.0.0 | 255.255.0.0 | .0.1 – .255.254 | 172.20.255.255 |
+| **A** | 27,976 | /17 | 172.21.0.0 | 255.255.128.0 | .0.1 – .127.254 | 172.21.127.255 |
+| **B** | 11,837 | /18 | 172.21.128.0 | 255.255.192.0 | .128.1 – .191.254 | 172.21.191.255 |
+| **L** | 9,684 | /18 | 172.21.192.0 | 255.255.192.0 | .192.1 – .255.254 | 172.21.255.255 |
+| **G** | 9,103 | /18 | 172.22.0.0 | 255.255.192.0 | .0.1 – .63.254 | 172.22.63.255 |
+| **D** | 3,965 | /20 | 172.22.64.0 | 255.255.240.0 | .64.1 – .79.254 | 172.22.79.255 |
+| **E** | 3,639 | /20 | 172.22.80.0 | 255.255.240.0 | .80.1 – .95.254 | 172.22.95.255 |
+| **M** | 1,769 | /21 | 172.22.96.0 | 255.255.248.0 | .96.1 – .103.254 | 172.22.103.255 |
+| **N** | 1,584 | /21 | 172.22.104.0 | 255.255.248.0 | .104.1 – .111.254 | 172.22.111.255 |
+| **C** | 1,114 | /21 | 172.22.112.0 | 255.255.248.0 | .112.1 – .119.254 | 172.22.119.255 |
+| **J** | 622 | /22 | 172.22.120.0 | 255.255.252.0 | .120.1 – .123.254 | 172.22.123.255 |
+| **H** | 303 | /23 | 172.22.124.0 | 255.255.254.0 | .124.1 – .125.254 | 172.22.125.255 |
+| **I** | 68 | /25 | 172.22.126.0 | 255.255.255.128 | .126.1 – .126.126 | 172.22.126.127 |
+| Router links | 2 each | /30 | 172.22.126.128+ | 255.255.255.252 | — | — |
+| R5–R9 LANs | — | /24s | 172.23.0.0/16 | — | spare block | — |
 
-```
-Pool Name     : [Network_Name]
-Network       : [subnet_address]
-Subnet Mask   : [mask]
-Default GW    : [router_interface_ip]
-DNS Server    : (optional)
-```
+![VLSM Allocation Tree](screenshots/vlsm/vlsm_tree.png)
 
-### DHCP Server 1 (OSPF Area 2 Block — serves Row 2)
-
-Serves hosts in: **Network L** (OSPF Area 2) + **Networks M, N** (RIP Row 2)
-
-![DHCP Server Config](screenshots/dhcp/dhcp_server_pools.png)
-![DHCP Lease Received](screenshots/dhcp/dhcp_ip_assigned.png)
-
-> 🔁 **IP Helper Address** was configured on each router interface to forward DHCP requests across subnet boundaries:
-> ```cisco
-> interface [interface_id]
->  ip helper-address [dhcp_server_ip]
-> ```
+📄 Full binary tree and allocation working: [`docs/vlsm_calculations.md`](docs/vlsm_calculations.md)
 
 ---
 
-## NAT Configuration
+## ⚙️ Service Integration
 
-**Network Address Translation (Overload / PAT)** is configured on **Router 10** for **Network G**.
+### DHCP — Centralized, Cross-Domain Delivery
 
-- **Inside interface:** connects to Network G (private)
-- **Outside interface:** connects toward the rest of the topology (public-facing)
+Rather than running DHCP locally per subnet, **two centralized servers** handle dynamic addressing for the entire topology. Every router interface facing a client subnet uses `ip helper-address` to intercept broadcast DHCP Discovers and forward them as unicast to the appropriate server.
 
-```cisco
-! Step 1: Define which addresses get translated
-access-list 10 permit [network_G_address] [wildcard]
-
-! Step 2: Create NAT pool or use interface overload
-ip nat inside source list 10 interface [outside_interface] overload
-
-! Step 3: Mark interfaces
-interface [inside_interface]
- ip nat inside
-
-interface [outside_interface]
- ip nat outside
-```
-
-### Verification
+| Server | Location | Serves |
+|:---|:---|:---|
+| **DHCP Server 2** | EIGRP block | Row 1 — Networks A through J (OSPF + EIGRP + RIP) |
+| **DHCP Server 1** | OSPF Area 2 | Row 2 — Networks L, M, N |
 
 ```cisco
-show ip nat translations
-show ip nat statistics
+! Applied on every router interface facing a client subnet
+interface GigabitEthernet0/0
+ ip helper-address [dhcp_server_ip]
 ```
 
-![NAT Translations](screenshots/nat/nat_translations.png)
+Each server holds one pool per subnet, with the default gateway pointing back to the local router interface — ensuring return traffic routes correctly after address assignment.
+
+| Screenshot | Description |
+|:---|:---|
+| ![DHCP Server Pools](screenshots/dhcp/dhcp_server_pools.png) | **DHCP Server 2 pools** — one pool per subnet, Row 1 |
+| ![DHCP Server 1 Pools](screenshots/dhcp/dhcp_server1_pools.png) | **DHCP Server 1 pools** — one pool per subnet, Row 2 |
+| ![IP Assigned via DHCP](screenshots/dhcp/dhcp_ip_assigned.png) | **Successful DHCP lease** — host receives IP, gateway, and DNS |
+| ![Helper Address Config](screenshots/dhcp/helper_address_config.png) | **`ip helper-address`** relay configured on router interface |
+
+---
+
+### NAT — Address Translation at the EIGRP Boundary
+
+Network G (`172.22.0.0/18`) uses private RFC 1918 addressing internally but communicates with the rest of the topology through **Router 10**, which performs **PAT (NAT Overload)**. All outbound sessions from Network G are translated to Router 10's outside interface IP, masking internal addressing from the wider network.
+
+```cisco
+! Step 1 — Define the inside address space to translate
+access-list 10 permit 172.22.0.0 0.0.63.255
+
+! Step 2 — Enable PAT: all sessions share the outside interface IP
+ip nat inside source list 10 interface GigabitEthernet0/1 overload
+
+! Step 3 — Mark the NAT boundary
+interface GigabitEthernet0/0
+ ip nat inside          ! Faces Network G (private)
+
+interface GigabitEthernet0/1
+ ip nat outside         ! Faces the rest of the topology
+```
+
+The NAT table maintains a stateful per-session mapping of each inside local (private IP + port) to the single inside global IP with a unique port — one public IP services all internal sessions simultaneously.
+
+![NAT Translation Table](screenshots/nat/nat_translations.png)
 ![NAT Statistics](screenshots/nat/nat_statistics.png)
 
 ---
 
-## Access Control Lists (ACLs)
+## 🔒 Security Policy (ACLs)
 
-Three security policies are enforced using **Extended ACLs**:
+Three **extended ACLs** enforce host-level and network-level access restrictions. Each is applied **inbound** on the interface closest to the source — filtering traffic at the entry point before it traverses the network.
 
-### ACL 1 — Block specific PC in Network L from Web Server
+---
 
-One PC in Network L is denied all access to the Web Server. All other hosts in Network L can still reach it.
+### ACL 1 — Network L → Web Server (Single Host Block)
+
+A specific host in Network L is denied access to the Web Server. All other hosts on the same subnet remain unaffected — demonstrating surgical, per-host policy without disrupting surrounding traffic.
 
 ```cisco
 ip access-list extended BLOCK_L_TO_WEB
- deny   ip host [PC_L_ip] host [WebServer_ip]
+ deny   ip host 172.21.192.[x] host [WebServer_ip]
  permit ip any any
 ```
 
-| Test | Expected | Screenshot |
-|---|---|---|
-| Blocked PC → Web Server | ❌ Fail (U.U.U.) | below |
-| Other PC → Web Server | ✅ Pass (!!!!!) | below |
-
-![ACL block L verified](screenshots/acl/acl_block_L_verified.png)
-![ACL permit L verified](screenshots/acl/acl_permit_L_verified.png)
+| Screenshot | Description |
+|:---|:---|
+| ![ACL Block L](screenshots/acl/acl_block_L_verified.png) | **Blocked host** — Web Server unreachable (request timed out) |
+| ![ACL Permit L](screenshots/acl/acl_permit_L_verified.png) | **Adjacent host** — Web Server reachable, confirming selective enforcement |
 
 ---
 
-### ACL 2 — Block specific PC in Network E from Data Server
+### ACL 2 — Network E → Data Server (Single Host Block)
 
-One PC in Network E is denied access to the Data Server in Block 1. All other traffic from Network E is unaffected.
+One host in Network E is denied access to the Data Server in OSPF Area 1. The deny operates at the IP layer — blocking all protocol access to that destination, not just specific ports.
 
 ```cisco
 ip access-list extended BLOCK_E_TO_DATA
- deny   ip host [PC_E_ip] host [DataServer_ip]
+ deny   ip host 172.22.80.[x] host [DataServer_ip]
  permit ip any any
 ```
 
-![ACL block E verified](screenshots/acl/acl_block_E_verified.png)
+![ACL Block E](screenshots/acl/acl_block_E_verified.png)
 
 ---
 
-### ACL 3 — Block all Network A hosts from TFTP Server
+### ACL 3 — Network A → TFTP Server (Subnet-Wide Block)
 
-Every host in Network A is blocked from reaching the TFTP Server. All other traffic from Network A (to any other destination) remains permitted — demonstrating that the ACL is surgically targeted, not a blanket block.
+The entire Network A (`172.21.0.0/17`) is blocked from reaching the TFTP Server. All other destinations remain accessible — the `permit ip any any` restricts only the specific server, not the subnet's broader outbound access.
 
 ```cisco
 ip access-list extended BLOCK_A_TO_TFTP
@@ -360,143 +341,122 @@ ip access-list extended BLOCK_A_TO_TFTP
  permit ip any any
 ```
 
-| Test | Expected | Screenshot |
-|---|---|---|
-| Any Network A host → TFTP Server | ❌ Fail (U.U.U.) | below |
-| Any Network A host → other destination | ✅ Pass (!!!!!) | below |
-
-![ACL block A to TFTP](screenshots/acl/acl_block_A_to_tftp.png)
-![ACL permit A other traffic](screenshots/acl/acl_permit_A_other_traffic.png)
+| Screenshot | Description |
+|:---|:---|
+| ![ACL Block A TFTP](screenshots/acl/acl_block_A_to_tftp.png) | **Network A → TFTP Server** — blocked as expected |
+| ![ACL Permit A Other](screenshots/acl/acl_permit_A_other_traffic.png) | **Network A → other destinations** — traffic flows normally |
+| ![ACL Hit Counters](screenshots/acl/acl_show_accesslists.png) | **`show access-lists`** — incrementing hit counts confirm all rules are actively enforced |
 
 ---
 
-### ACL Hit Counter Verification
+## ✅ Verification & Testing
 
-`show access-lists` confirms deny statements are incrementing — proving traffic is actually hitting the rules, not just bypassing them.
+Full end-to-end reachability confirmed across all protocol boundaries after redistribution convergence.
+
+### Connectivity Test Matrix
+
+| Test | Source → Destination | Protocol Boundary Crossed | Result |
+|:---|:---|:---|:---:|
+| OSPF Area 1 → EIGRP | Network A → Network F | OSPF ↔ EIGRP | ✅ |
+| EIGRP → RIP (Row 1) | Network G → Network I | EIGRP ↔ RIP | ✅ |
+| OSPF Area 1 → RIP (Row 2) | Network B → Network M | OSPF ↔ RIP | ✅ |
+| Row 1 → OSPF Area 2 | Network E → Network L | RIP → EIGRP → OSPF | ✅ |
+| DHCP assignment across domains | All 13 networks | Cross-domain relay | ✅ |
+| NAT translation active | Network G outbound | PAT at R10 | ✅ |
+| ACL blocks enforced | L→Web, E→Data, A→TFTP | Per-host / per-subnet | ✅ |
+| ACL selective — adjacent hosts pass | Same subnets as blocked hosts | — | ✅ |
+
+### End-to-End Screenshots
+
+| Screenshot | Description |
+|:---|:---|
+| ![End to End All Protocols](screenshots/connectivity/end_to_end_all_protocols.png) | **Full cross-protocol reachability** — pings succeeding across all five domains |
+| ![End to End Row1 to Row2](screenshots/connectivity/end_to_end_ping_row1_to_row2.png) | **Row 1 → Row 2** — traffic traversing the complete redistribution chain |
+
+### Key Verification Commands
 
 ```cisco
-show access-lists
+show ip route                     ! O, D, R prefixes confirm cross-domain learning
+show ip ospf neighbor             ! Expected state: FULL on all adjacencies
+show ip eigrp neighbors           ! Peer table with hold-time and uptime
+show ip nat translations          ! Active PAT sessions from Network G
+show access-lists                 ! Hit counters per deny/permit line
+show ip dhcp binding              ! Active leases per pool
 ```
 
-![ACL show access-lists](screenshots/acl/acl_show_accesslists.png)
-
 ---
 
-## Screenshots
+## 🚀 How to Open
 
-### Connectivity Tests
-| Test | Result |
-|---|---|
-| Cross-domain ping (OSPF ↔ EIGRP) | ✅ |
-| Cross-domain ping (EIGRP ↔ RIP) | ✅ |
-| Cross-domain ping (Row 1 ↔ Row 2) | ✅ |
-| DHCP lease acquisition | ✅ |
-| NAT translation active | ✅ |
-| ACL blocks enforced | ✅ |
-
-> 📁 All screenshots are organized in the [`screenshots/`](screenshots/) folder by category.
-
----
-
-## How to Run
-
-### Requirements
-- [Cisco Packet Tracer](https://www.netacad.com/courses/packet-tracer) **v8.2.2 or above**
-- Free NetAcad account (to download Packet Tracer)
-
-### Steps
+**Requires:** [Cisco Packet Tracer](https://www.netacad.com/courses/packet-tracer) **v8.2.2 or later** *(free with a NetAcad account)*
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Rafique610/multi-protocol-network-simulation.git
-
-# 2. Open Packet Tracer
-# 3. File → Open → select the .pkt file
-
-# 4. Wait for all routing protocols to converge (~30–60 seconds)
-#    Watch the link lights turn green
-
-# 5. Open any PC → Desktop → Command Prompt
-#    ping [destination_ip]   ← test connectivity
-
-# 6. To verify routing tables:
-#    Click any router → CLI → show ip route
-
-# 7. To verify NAT:
-#    Click Router 10 → CLI → show ip nat translations
+cd multi-protocol-network-simulation
 ```
 
-### Useful Verification Commands
+Open `enterprise-multiprotocol-network.pkt` in Packet Tracer.
 
-```cisco
-show ip route                    ! Full routing table
-show ip ospf neighbor            ! OSPF adjacencies
-show ip eigrp neighbors          ! EIGRP neighbors
-show ip rip database             ! RIP learned routes
-show ip nat translations         ! Active NAT entries
-show access-lists                ! ACL hit counts
-show ip dhcp binding             ! DHCP leases
-```
-
----
-
-## Key Learnings
-
-Working through this project built practical understanding of:
-
-1. **VLSM** — allocating IP space efficiently by fitting subnets to actual host requirements rather than using fixed-length masks
-2. **Protocol Differences** — OSPF's link-state vs EIGRP's hybrid vs RIP's distance-vector: each has real tradeoffs in convergence speed and scalability
-3. **Route Redistribution** — connecting heterogeneous routing domains is non-trivial; metric translation between protocols (especially EIGRP's composite metric) requires careful planning
-4. **OSPF Multi-Area** — Area Border Routers summarize routes between areas, reducing LSA flooding in large networks
-5. **NAT/PAT** — how private RFC 1918 space maps to public addresses, and why `ip nat inside source list ... overload` is the most common enterprise deployment
-6. **ACLs** — the importance of the implicit `deny any` at the end, and why `permit ip any any` must be explicit when you need it
-7. **DHCP Relay** — `ip helper-address` is what makes centralized DHCP work across routed boundaries
+> ⏳ **Allow 30–60 seconds** for protocol convergence after opening. Link lights will turn green and routing tables will fully populate across all domains — run verification tests only after convergence completes.
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-.
-├── README.md                        ← You are here
-├── enterprise-multiprotocol-network.pkt  ← Packet Tracer simulation file
+multi-protocol-network-simulation/
+│
+├── enterprise-multiprotocol-network.pkt     ← Main simulation file
+│
 ├── docs/
-│   └── vlsm_calculations.md         ← Full VLSM working & subnet table
+│   └── vlsm_calculations.md                 ← Full binary tree & subnet working
+│
 ├── configs/
-│   ├── router1_config.txt           ← Extracted router configs (optional)
-│   ├── router2_config.txt
-│   └── ...
+│   ├── router1_config.txt                   ← OSPF ↔ EIGRP redistribution
+│   ├── router2_config.txt                   ← EIGRP ↔ RIP redistribution
+│   ├── router10_nat_config.txt              ← NAT overload (PAT) configuration
+│   └── acl_configurations.txt               ← All three extended ACL policies
+│
 └── screenshots/
     ├── topology_overview.png
     ├── routing/
     │   ├── ospf_area1_routes.png
-    │   ├── eigrp_routes.png
-    │   ├── rip_routes.png
     │   ├── ospf_area2_routes.png
-    │   └── redistribution_ping_test.png
+    │   ├── ospf_neighbors.png
+    │   ├── eigrp_routes.png
+    │   ├── eigrp_neighbors.png
+    │   ├── rip_routes.png
+    │   ├── redistribution_ping_test.png
+    │   └── redistribution_full_route_table.png
     ├── dhcp/
     │   ├── dhcp_server_pools.png
-    │   └── dhcp_ip_assigned.png
+    │   ├── dhcp_server1_pools.png
+    │   ├── dhcp_ip_assigned.png
+    │   └── helper_address_config.png
     ├── nat/
     │   ├── nat_translations.png
     │   └── nat_statistics.png
     ├── acl/
-    │   ├── acl_block_verified.png
-    │   └── acl_permit_verified.png
+    │   ├── acl_block_L_verified.png
+    │   ├── acl_permit_L_verified.png
+    │   ├── acl_block_E_verified.png
+    │   ├── acl_block_A_to_tftp.png
+    │   ├── acl_permit_A_other_traffic.png
+    │   └── acl_show_accesslists.png
     ├── vlsm/
     │   └── vlsm_tree.png
     └── connectivity/
-        └── end_to_end_ping.png
+        ├── end_to_end_all_protocols.png
+        └── end_to_end_ping_row1_to_row2.png
 ```
 
 ---
 
-## Author
+<div align="center">
 
-**Muhammad Rafique** — 23I-0747  
-BS Computer Science — FAST NUCES  
-Course: Computer Networks (CL-3001) — Fall 2025
+**Muhammad Rafique**  
+BS Computer Science · FAST NUCES Islamabad
 
----
+[![GitHub](https://img.shields.io/badge/GitHub-Rafique610-181717?style=flat-square&logo=github)](https://github.com/Rafique610)
 
-*Built with Cisco Packet Tracer 8.2.2*
+</div>
