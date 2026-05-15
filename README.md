@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/ACL-Extended-6A1B9A?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/DHCP-Centralized-2E7D32?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/VLSM-13%20Subnets-B71C1C?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge"/>
 </p>
 
 *A production-grade network simulation spanning five routing domains, three IGP protocols, centralized services, NAT boundaries, and host-level access control — built entirely in Cisco Packet Tracer.*
@@ -34,6 +35,7 @@
 - [Verification & Testing](#-verification--testing)
 - [How to Open](#-how-to-open)
 - [Repository Structure](#-repository-structure)
+- [License](#-license)
 
 ---
 
@@ -452,11 +454,20 @@ multi-protocol-network-simulation/
 
 ---
 
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full details.
+
+You are free to use, reference, and build upon this work for educational and personal purposes, with attribution.
+
+---
+
 <div align="center">
 
 **Muhammad Rafique**  
 BS Computer Science · FAST NUCES Islamabad
 
 [![GitHub](https://img.shields.io/badge/GitHub-Rafique610-181717?style=flat-square&logo=github)](https://github.com/Rafique610)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 </div>
