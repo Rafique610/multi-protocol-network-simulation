@@ -1,0 +1,33 @@
+! ============================================================
+! Router 1 — Redistribution: EIGRP 11 <-> OSPF Area 1
+! Sits at the boundary of Block 1 (OSPF) and Block 2 (EIGRP)
+! ============================================================
+
+hostname Router1
+
+! --- Interface toward OSPF Area 1 ---
+interface GigabitEthernet0/0
+ description Link to OSPF Area 1
+ ip address [R1_OSPF_side_ip] [subnet_mask]
+ ip ospf 1 area 1
+ no shutdown
+
+! --- Interface toward EIGRP 11 ---
+interface GigabitEthernet0/1
+ description Link to EIGRP Block
+ ip address [R1_EIGRP_side_ip] [subnet_mask]
+ no shutdown
+
+! --- OSPF Configuration ---
+router ospf 1
+ router-id 1.1.1.1
+ network [ospf_network] [wildcard] area 1
+ redistribute eigrp 11 subnets metric-type 1
+
+! --- EIGRP Configuration ---
+router eigrp 11
+ network [eigrp_network] [wildcard]
+ redistribute ospf 1 metric 10000 100 255 1 1500
+ no auto-summary
+
+end

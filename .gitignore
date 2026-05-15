@@ -1,0 +1,18 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packet Tracer auto-saves and backups
+*.pkt.bak
+*_backup.pkt
+*_copy.pkt
+
+# Sensitive files — DO NOT upload
+Project_IP_Addresses.pdf
+*IP_Address*
+*ip_address*
+
+# Temporary files
+*.tmp
+*.log

@@ -1,0 +1,39 @@
+! ============================================================
+! Router 10 — NAT Overload (PAT) for Network G
+! Private IP → Public IP translation
+! ============================================================
+
+hostname Router10
+
+! --- Inside Interface (Network G - Private) ---
+interface GigabitEthernet0/0
+ description Inside - Network G (Private)
+ ip address [NetworkG_gateway] [subnet_mask]
+ ip nat inside
+ no shutdown
+
+! --- Outside Interface (toward rest of topology) ---
+interface GigabitEthernet0/1
+ description Outside - Public facing
+ ip address [Outside_ip] [subnet_mask]
+ ip nat outside
+ no shutdown
+
+! --- EIGRP for routing ---
+router eigrp 11
+ network [network_G_subnet] [wildcard]
+ network [outside_network] [wildcard]
+ no auto-summary
+
+! --- ACL to define NAT traffic (Network G hosts) ---
+access-list 10 permit [Network_G_address] [wildcard_mask]
+
+! --- NAT rule: translate matching traffic using outside interface ---
+ip nat inside source list 10 interface GigabitEthernet0/1 overload
+
+! --- Verification commands (run in privileged exec) ---
+! show ip nat translations
+! show ip nat statistics
+! debug ip nat (use carefully - verbose output)
+
+end

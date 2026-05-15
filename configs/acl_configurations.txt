@@ -1,0 +1,62 @@
+! ============================================================
+! ACCESS CONTROL LIST CONFIGURATIONS
+! Three security policies as per project requirements
+! ============================================================
+
+
+! ============================================================
+! ACL 1 — Block specific PC in Network L from Web Server
+! Applied on the router interface closest to Network L
+! ============================================================
+
+ip access-list extended BLOCK_L_PC_TO_WEBSERVER
+ remark Block one PC in Network L from reaching Web Server
+ deny   ip host [blocked_PC_L_ip] host [WebServer_ip]
+ permit ip any any
+
+! Apply inbound on the interface facing Network L
+interface [interface_toward_L]
+ ip access-group BLOCK_L_PC_TO_WEBSERVER in
+
+
+! ============================================================
+! ACL 2 — Block specific PC in Network E from Data Server
+! Applied on the router interface closest to Network E
+! ============================================================
+
+ip access-list extended BLOCK_E_PC_TO_DATASERVER
+ remark Block one PC in Network E from reaching Data Server
+ deny   ip host [blocked_PC_E_ip] host [DataServer_ip]
+ permit ip any any
+
+! Apply inbound on the interface facing Network E
+interface [interface_toward_E]
+ ip access-group BLOCK_E_PC_TO_DATASERVER in
+
+
+! ============================================================
+! ACL 3 — Block ALL hosts in Network A from TFTP Server
+!         All other traffic from Network A is permitted
+! Applied on the router interface closest to Network A
+! ============================================================
+
+ip access-list extended BLOCK_A_TO_TFTP
+ remark Block entire Network A from TFTP Server
+ deny   ip [Network_A_subnet] [Network_A_wildcard] host [TFTPServer_ip]
+ permit ip any any
+
+! Apply inbound on the interface facing Network A
+interface [interface_toward_A]
+ ip access-group BLOCK_A_TO_TFTP in
+
+
+! ============================================================
+! VERIFICATION
+! ============================================================
+! show access-lists                    → see hit counts
+! show ip interface [int]              → confirm ACL is applied
+!
+! Test scenarios:
+!   From blocked PC  → ping server  (should FAIL  - U.U.U.)
+!   From other PC    → ping server  (should PASS  - !!!!! )
+! ============================================================

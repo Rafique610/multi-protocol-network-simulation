@@ -1,0 +1,32 @@
+! ============================================================
+! Router 2 — Redistribution: EIGRP 11 <-> RIP (Row 1 Block 3)
+! ============================================================
+
+hostname Router2
+
+! --- Interface toward EIGRP Block ---
+interface GigabitEthernet0/0
+ description Link to EIGRP 11 domain
+ ip address [R2_EIGRP_side_ip] [subnet_mask]
+ no shutdown
+
+! --- Interface toward RIP domain ---
+interface GigabitEthernet0/1
+ description Link to RIP Block (Row 1)
+ ip address [R2_RIP_side_ip] [subnet_mask]
+ no shutdown
+
+! --- EIGRP Configuration ---
+router eigrp 11
+ network [eigrp_network] [wildcard]
+ redistribute rip metric 10000 100 255 1 1500
+ no auto-summary
+
+! --- RIP Configuration ---
+router rip
+ version 2
+ network [rip_network]
+ redistribute eigrp 11 metric 5
+ no auto-summary
+
+end
