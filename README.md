@@ -91,43 +91,41 @@ Variable Length Subnet Masking (VLSM) was applied to efficiently allocate IP spa
 
 > 📄 See [`docs/vlsm_calculations.md`](docs/vlsm_calculations.md) for the full subnetting breakdown.
 
-### Quick Reference — Network Summary
+### Addressing Parameters
 
-| Network | Hosts Required | Subnet Address | Subnet Mask | Usable Range | Broadcast |
-|---|---|---|---|---|---|
-| A | (your value) | — | — | — | — |
-| B | (your value) | — | — | — | — |
-| C | (your value) | — | — | — | — |
-| D | (your value) | — | — | — | — |
-| E | (your value) | — | — | — | — |
-| F | (your value) | — | — | — | — |
-| G | (your value) | — | — | — | — |
-| H | (your value) | — | — | — | — |
-| I | (your value) | — | — | — | — |
-| J | (your value) | — | — | — | — |
-| L | (your value) | — | — | — | — |
-| M | (your value) | — | — | — | — |
-| N | (your value) | — | — | — | — |
+| Parameter | Value |
+|---|---|
+| **Public IP** | 52.155.254.115/13 |
+| **Private Block (VLSM base)** | 172.20.0.0/14 |
+| **Total usable hosts** | 262,142 |
 
-> ✏️ **Note:** Fill in this table with your actual subnet values after VLSM calculations. The VLSM tree chart (handwritten) documents the full allocation hierarchy.
+### Network Summary — All Subnets
 
-### VLSM Tree (Excerpt)
+Networks allocated largest-first per VLSM rules. Base block `172.20.0.0/14` covers `172.20.0.0 – 172.23.255.255`.
 
-```
-Private IP Block: [Your Private IP]/[prefix]
-│
-├── Largest subnet → Network [X] — /XX  (XXXX hosts)
-│   ├── Used: [subnet address]
-│
-├── Next largest → Network [Y] — /XX  (XXXX hosts)
-│   ├── Used: [subnet address]
-│
-├── ...
-│
-└── Smallest → Router links — /30  (2 hosts each)
-```
+| Net | Protocol Domain | Hosts Required | Prefix | Subnet Address | Subnet Mask | First Usable | Last Usable | Broadcast |
+|---|---|---|---|---|---|---|---|---|
+| **F** | EIGRP 11 | 64,031 | /16 | 172.20.0.0 | 255.255.0.0 | 172.20.0.1 | 172.20.255.254 | 172.20.255.255 |
+| **A** | OSPF Area 1 | 27,976 | /17 | 172.21.0.0 | 255.255.128.0 | 172.21.0.1 | 172.21.127.254 | 172.21.127.255 |
+| **B** | OSPF Area 1 | 11,837 | /18 | 172.21.128.0 | 255.255.192.0 | 172.21.128.1 | 172.21.191.254 | 172.21.191.255 |
+| **L** | OSPF Area 2 | 9,684 | /18 | 172.21.192.0 | 255.255.192.0 | 172.21.192.1 | 172.21.255.254 | 172.21.255.255 |
+| **G** | EIGRP 11 | 9,103 | /18 | 172.22.0.0 | 255.255.192.0 | 172.22.0.1 | 172.22.63.254 | 172.22.63.255 |
+| **D** | OSPF Area 1 | 3,965 | /20 | 172.22.64.0 | 255.255.240.0 | 172.22.64.1 | 172.22.79.254 | 172.22.79.255 |
+| **E** | OSPF Area 1 | 3,639 | /20 | 172.22.80.0 | 255.255.240.0 | 172.22.80.1 | 172.22.95.254 | 172.22.95.255 |
+| **M** | RIP (Row 2) | 1,769 | /21 | 172.22.96.0 | 255.255.248.0 | 172.22.96.1 | 172.22.103.254 | 172.22.103.255 |
+| **N** | RIP (Row 2) | 1,584 | /21 | 172.22.104.0 | 255.255.248.0 | 172.22.104.1 | 172.22.111.254 | 172.22.111.255 |
+| **C** | OSPF Area 1 | 1,114 | /21 | 172.22.112.0 | 255.255.248.0 | 172.22.112.1 | 172.22.119.254 | 172.22.119.255 |
+| **J** | RIP (Row 1) | 622 | /22 | 172.22.120.0 | 255.255.252.0 | 172.22.120.1 | 172.22.123.254 | 172.22.123.255 |
+| **H** | EIGRP 11 | 303 | /23 | 172.22.124.0 | 255.255.254.0 | 172.22.124.1 | 172.22.125.254 | 172.22.125.255 |
+| **I** | RIP (Row 1) | 68 | /25 | 172.22.126.0 | 255.255.255.128 | 172.22.126.1 | 172.22.126.126 | 172.22.126.127 |
+| Router links | — | 2 each | /30 | 172.22.126.128+ | 255.255.255.252 | — | — | — |
+| Spare (R5–R9 LANs) | — | — | /24s | 172.23.0.0/16 | — | — | — | — |
+
+### VLSM Tree
 
 ![VLSM Tree](screenshots/vlsm/vlsm_tree.png)
+
+The full binary allocation tree starting from `172.20.0.0/14`, split into two `/15` halves, then subdivided down to individual `/30` router links. See [`docs/vlsm_calculations.md`](docs/vlsm_calculations.md) for the complete working.
 
 ---
 
@@ -387,7 +385,7 @@ ip access-list extended BLOCK_A_TO_TFTP
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/[your-username]/[repo-name].git
+git clone https://github.com/Rafique610/multi-protocol-network-simulation.git
 
 # 2. Open Packet Tracer
 # 3. File → Open → select the .pkt file
@@ -438,7 +436,7 @@ Working through this project built practical understanding of:
 ```
 .
 ├── README.md                        ← You are here
-├── A_i230747_Project.pkt            ← Packet Tracer simulation file
+├── enterprise-multiprotocol-network.pkt  ← Packet Tracer simulation file
 ├── docs/
 │   └── vlsm_calculations.md         ← Full VLSM working & subnet table
 ├── configs/
