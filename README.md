@@ -316,20 +316,29 @@ show ip nat statistics
 
 Three security policies are enforced using **Extended ACLs**:
 
-### ACL 1 — Block PC in Network L from Web Server
+### ACL 1 — Block specific PC in Network L from Web Server
 
-One specific PC in Network L is denied access to the Web Server.
+One PC in Network L is denied all access to the Web Server. All other hosts in Network L can still reach it.
 
 ```cisco
 ip access-list extended BLOCK_L_TO_WEB
- deny   tcp host [PC_L_ip] host [WebServer_ip] eq 80
- deny   tcp host [PC_L_ip] host [WebServer_ip] eq 443
+ deny   ip host [PC_L_ip] host [WebServer_ip]
  permit ip any any
 ```
 
-### ACL 2 — Block PC in Network E from Data Server
+| Test | Expected | Screenshot |
+|---|---|---|
+| Blocked PC → Web Server | ❌ Fail (U.U.U.) | below |
+| Other PC → Web Server | ✅ Pass (!!!!!) | below |
 
-One specific PC in Network E cannot reach the Data Server in Block 1.
+![ACL block L verified](screenshots/acl/acl_block_L_verified.png)
+![ACL permit L verified](screenshots/acl/acl_permit_L_verified.png)
+
+---
+
+### ACL 2 — Block specific PC in Network E from Data Server
+
+One PC in Network E is denied access to the Data Server in Block 1. All other traffic from Network E is unaffected.
 
 ```cisco
 ip access-list extended BLOCK_E_TO_DATA
@@ -337,25 +346,39 @@ ip access-list extended BLOCK_E_TO_DATA
  permit ip any any
 ```
 
-### ACL 3 — Block All Network A Hosts from TFTP Server
+![ACL block E verified](screenshots/acl/acl_block_E_verified.png)
 
-All hosts in Network A are blocked from reaching the TFTP Server. All other traffic is permitted.
+---
+
+### ACL 3 — Block all Network A hosts from TFTP Server
+
+Every host in Network A is blocked from reaching the TFTP Server. All other traffic from Network A (to any other destination) remains permitted — demonstrating that the ACL is surgically targeted, not a blanket block.
 
 ```cisco
 ip access-list extended BLOCK_A_TO_TFTP
- deny   ip [Network_A_address] [wildcard] host [TFTPServer_ip]
+ deny   ip 172.21.0.0 0.0.127.255 host [TFTPServer_ip]
  permit ip any any
 ```
 
-### ACL Verification
+| Test | Expected | Screenshot |
+|---|---|---|
+| Any Network A host → TFTP Server | ❌ Fail (U.U.U.) | below |
+| Any Network A host → other destination | ✅ Pass (!!!!!) | below |
 
-```
-! Test: ping from blocked host → should fail
-! Test: ping from other host  → should succeed
+![ACL block A to TFTP](screenshots/acl/acl_block_A_to_tftp.png)
+![ACL permit A other traffic](screenshots/acl/acl_permit_A_other_traffic.png)
+
+---
+
+### ACL Hit Counter Verification
+
+`show access-lists` confirms deny statements are incrementing — proving traffic is actually hitting the rules, not just bypassing them.
+
+```cisco
+show access-lists
 ```
 
-![ACL Block Test](screenshots/acl/acl_block_verified.png)
-![ACL Permit Test](screenshots/acl/acl_permit_verified.png)
+![ACL show access-lists](screenshots/acl/acl_show_accesslists.png)
 
 ---
 
